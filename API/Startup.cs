@@ -3,13 +3,16 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.OpenApi.Models;
+//using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
+//using Microsoft.AspNetCore.OpenApi;
 using API.Infrastructure.DataContext;
 using Microsoft.EntityFrameworkCore;
 using API.Core.Interfaces;
 using API.Infrastructure.Implements;
 using System;
 using Microsoft.Extensions.Logging;
+using API.Helpers;
 
 namespace API
 {
@@ -25,8 +28,18 @@ namespace API
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            //services.AddOpenApi();
             services.AddScoped<IProductRepository, ProductRepository>();
             services.AddScoped( typeof(IGenericRepository<>), typeof(GenericRepository<>) );
+            
+            //services.AddAutoMapper(typeof(MappingProfiles));  // Old. No longer supported
+            services.AddAutoMapper(cfg => cfg.AddProfile<MappingProfiles>());
+            //services.AddAutoMapper(cfg =>
+            //{
+            //    cfg.AddMaps(typeof(MappingProfiles).Assembly);
+            //});
+
+            services.AddTransient<ProductUrlResolver>();
 
             services.AddControllers();
             services.AddSwaggerGen(c =>
