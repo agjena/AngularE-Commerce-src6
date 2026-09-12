@@ -2,6 +2,7 @@
 using API.Core.Interfaces;
 using API.Core.Specifications;
 using API.Dtos;
+using API.Helpers;
 using API.Infrastructure.DataContext;
 using API.Infrastructure.Implements;
 using AutoMapper;
@@ -35,24 +36,16 @@ namespace API.Controllers
 
 
         [HttpGet]
-        public async Task<ActionResult<List<ProductToReturnDto>>> GetProducts()
+        public async Task<ActionResult<Pagination<ProductToReturnDto>>> GetProducts([FromQuery] ProductSpecParams productSpecParams)
         {
-            var spec = new ProductsWithProductTypeAndBrandsSpecification();
-            var products = await _productRepository.ListAsync(spec);
-            //return Ok(products);
-            //return products.Select(product => new ProductToReturnDto
-            //{
-            //    Id = product.Id,
-            //    Name = product.Name,
-            //    Description = product.Description,
-            //    Price = product.Price,
-            //    PictureUrl = product.PictureUrl,
-            //    ProductType = product.ProductType != null ? product.ProductType.Name : string.Empty,
-            //    ProductBrand = product.ProductBrand != null ? product.ProductBrand.Name : string.Empty
-            //}).ToList();
+            var spec = new ProductsWithProductTypeAndBrandsSpecification(productSpecParams);
+            var countSpec = new ProductWithFiltersForCountSpecification(productSpecParams);
+            var count = await _productRepository.CountAsync(countSpec);
 
-            var productDtos = _mapper.Map<List<ProductToReturnDto>>(products);
-            return Ok(productDtos);
+            var products = await _productRepository.ListAsync(spec);
+
+            var productDtos = _mapper.Map<IReadOnlyList<ProductToReturnDto>>(products);
+            return Ok(new Pagination<ProductToReturnDto>(productSpecParams.PageIndex, productSpecParams.PageSize, count, productDtos));
         }
 
         [HttpGet("{id}")]

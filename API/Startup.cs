@@ -58,7 +58,7 @@ namespace API
             //{
             //    //app.UseDeveloperExceptionPage();                
             //}
-            app.UseOpenApi();
+            app.UseOpenApi(); // Use Swagger Documentation
 
             app.UseMiddleware<ExceptionMiddleware>();
             app.UseStatusCodePagesWithReExecute("/Error/{0}");
